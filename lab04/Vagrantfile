@@ -1,0 +1,18 @@
+Vagrant.configure("2") do |config|
+  # Образ Debian 12 з Vagrant Cloud
+  config.vm.box = "debian/bookworm64"
+  config.vm.hostname = "lab4-vm"
+  # Синхронізацію папки вимикаємо: в образі немає VirtualBox Guest Additions
+  config.vm.network "private_network", ip: "192.168.56.20"
+  config.vm.network "forwarded_port", guest: 80, host: 8081
+  config.vm.disk :disk, size: "5GB", name: "lvm_disk"
+  config.vm.provision "shell", path: "lab1.sh"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # Параметри VirtualBox, як у ЛР1
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "lab4-vm"
+    vb.cpus = 2
+    vb.memory = 2048
+  end
+end
