@@ -1,0 +1,10 @@
+#cloud-config
+hostname: lab1-vm
+users:
+  - name: student
+    groups: sudo
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    plain_text_passwd: student
+ssh_pwauth: true
