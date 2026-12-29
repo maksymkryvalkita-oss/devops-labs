@@ -1,0 +1,24 @@
+# Apache вже займає порт 80, тому nginx працює на 8081 як зворотний проксі перед Apache.
+# Конфігурацію кладемо ДО встановлення пакета: інакше nginx спробує стартувати на зайнятому порту 80.
+- name: Каталог для сайтів nginx
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled
+    state: directory
+    mode: "0755"
+
+- name: Сайт nginx на порту 8081 (проксі до Apache)
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: /etc/nginx/sites-enabled/default
+    mode: "0644"
+  notify: reload nginx
+
+- name: Встановити Nginx
+  ansible.builtin.apt:
+    name: nginx
+
+- name: Nginx запущено і ввімкнено
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true

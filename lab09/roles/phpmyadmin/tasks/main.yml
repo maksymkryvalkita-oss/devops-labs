@@ -1,0 +1,21 @@
+- name: Утиліти debconf для відповідей інсталятору
+  ansible.builtin.apt:
+    name: debconf-utils
+
+- name: Не налаштовувати базу phpMyAdmin автоматично
+  ansible.builtin.debconf:
+    name: phpmyadmin
+    question: phpmyadmin/dbconfig-install
+    value: "false"
+    vtype: boolean
+
+- name: Налаштувати phpMyAdmin для Apache2
+  ansible.builtin.debconf:
+    name: phpmyadmin
+    question: phpmyadmin/reconfigure-webserver
+    value: apache2
+    vtype: multiselect
+
+- name: Встановити phpMyAdmin
+  ansible.builtin.apt:
+    name: phpmyadmin

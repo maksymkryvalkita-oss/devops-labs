@@ -1,0 +1,36 @@
+# ЛР9: проєкт із розділу 3.2 (web, mysql, memcached) і Django, налаштування через Ansible
+NODES = {
+  "web"       => { ip: "192.168.56.51", ports: { 8081 => 8095 } },
+  "mysql"     => { ip: "192.168.56.52", ports: { 80 => 8096 } },
+  "memcached" => { ip: "192.168.56.53", ports: {} },
+  "django"    => { ip: "192.168.56.54", ports: { 80 => 8097 } },
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  NODES.each do |name, opts|
+    config.vm.define name do |node|
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: opts[:ip]
+      opts[:ports].each { |guest, host| node.vm.network "forwarded_port", guest: guest, host: host }
+      node.vm.provider "virtualbox" do |vb|
+        vb.name = "lab9-#{name}"
+        vb.memory = 1024
+      end
+    end
+  end
+
+  # Ansible запускається з хоста; кожна машина потрапляє у свою групу інвентаря
+  config.vm.provision "ansible" do |ansible|
+    ansible.playbook = "site.yml"
+    ansible.compatibility_mode = "2.0"
+    ansible.groups = {
+      "webservers"   => ["web"],
+      "dbservers"    => ["mysql"],
+      "cacheservers" => ["memcached"],
+      "appservers"   => ["django"]
+    }
+  end
+end

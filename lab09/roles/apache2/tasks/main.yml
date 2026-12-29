@@ -1,0 +1,21 @@
+- name: Встановити Apache2
+  ansible.builtin.apt:
+    name: apache2
+    update_cache: true
+
+- name: Прибрати стандартну сторінку, щоб відкривався index.php
+  ansible.builtin.file:
+    path: /var/www/html/index.html
+    state: absent
+
+- name: Сторінка index.php
+  ansible.builtin.copy:
+    src: index.php
+    dest: /var/www/html/index.php
+    mode: "0644"
+
+- name: Apache2 запущено і ввімкнено
+  ansible.builtin.service:
+    name: apache2
+    state: started
+    enabled: true

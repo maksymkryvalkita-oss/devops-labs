@@ -1,0 +1,16 @@
+# Керується Ansible
+[Unit]
+Description=Django Demo (gunicorn, налаштовано Ansible)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory={{ django_root }}/app
+EnvironmentFile={{ django_root }}/django-demo.env
+RuntimeDirectory=django-demo
+ExecStart={{ django_root }}/venv/bin/gunicorn --workers 2 --bind unix:/run/django-demo/gunicorn.sock demo.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

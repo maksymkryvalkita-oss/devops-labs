@@ -1,0 +1,24 @@
+- name: Встановити Memcached
+  ansible.builtin.apt:
+    name: memcached
+    update_cache: true
+
+- name: Приймати зʼєднання з інших машин мережі
+  ansible.builtin.lineinfile:
+    path: /etc/memcached.conf
+    regexp: '^-l '
+    line: "-l 0.0.0.0"
+  notify: restart memcached
+
+- name: Обсяг памʼяті для кешу, МБ
+  ansible.builtin.lineinfile:
+    path: /etc/memcached.conf
+    regexp: '^-m '
+    line: "-m 128"
+  notify: restart memcached
+
+- name: Memcached запущено і ввімкнено
+  ansible.builtin.service:
+    name: memcached
+    state: started
+    enabled: true

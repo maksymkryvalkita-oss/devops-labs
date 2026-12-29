@@ -1,0 +1,21 @@
+- name: Встановити MariaDB (сумісна з MySQL)
+  ansible.builtin.apt:
+    name: mariadb-server
+    update_cache: true
+
+- name: Налаштування сервера баз даних
+  ansible.builtin.template:
+    src: 99-lab.cnf.j2
+    dest: /etc/mysql/mariadb.conf.d/99-lab.cnf
+    mode: "0644"
+  notify: restart mariadb
+
+- name: MariaDB запущено і ввімкнено
+  ansible.builtin.service:
+    name: mariadb
+    state: started
+    enabled: true
+
+- name: Створити базу даних для лабораторної
+  ansible.builtin.command: mysql -e "CREATE DATABASE IF NOT EXISTS labdb"
+  changed_when: false

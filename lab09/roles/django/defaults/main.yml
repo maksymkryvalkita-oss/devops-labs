@@ -1,0 +1,10 @@
+django_repo: https://github.com/maksymkryvalkita-oss/django-demo.git
+django_root: /srv/django-demo
+# Секретний ключ генерується на хості один раз і зберігається у credentials/ (не потрапляє в Git)
+django_secret_key: "{{ lookup('ansible.builtin.password', playbook_dir ~ '/credentials/django_secret_key length=50 chars=ascii_letters,digits') }}"
+django_env:
+  DJANGO_DEBUG: "0"
+  DJANGO_SECRET_KEY: "{{ django_secret_key }}"
+  DJANGO_ALLOWED_HOSTS: "*"
+  DJANGO_DB_PATH: "{{ django_root }}/data/db.sqlite3"
+  DJANGO_STATIC_ROOT: "{{ django_root }}/data/static"

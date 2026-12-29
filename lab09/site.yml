@@ -1,0 +1,20 @@
+# site.yml — головний playbook: яка група машин отримує які ролі
+- name: Веб-сервер (Apache2 + PHP + Nginx)
+  hosts: webservers
+  become: true
+  roles: [apache2, php, nginx]
+
+- name: Сервер баз даних (MariaDB + phpMyAdmin)
+  hosts: dbservers
+  become: true
+  roles: [mysql, phpmyadmin]
+
+- name: Сервер кешування (Memcached)
+  hosts: cacheservers
+  become: true
+  roles: [memcached]
+
+- name: Django-застосунок
+  hosts: appservers
+  become: true
+  roles: [django]
