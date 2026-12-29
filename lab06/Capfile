@@ -1,0 +1,8 @@
+# Capfile — підключення модулів Capistrano
+require "capistrano/setup"
+require "capistrano/deploy"
+require "capistrano/scm/git"
+install_plugin Capistrano::SCM::Git
+
+# Власні задачі з lib/capistrano/tasks/*.rake
+Dir.glob("lib/capistrano/tasks/*.rake").each { |r| import r }

@@ -1,0 +1,14 @@
+[Unit]
+Description=Django Demo (gunicorn, розгорнуто Capistrano)
+After=network.target
+
+[Service]
+User=vagrant
+WorkingDirectory=/var/www/django-demo/current
+EnvironmentFile=/var/www/django-demo/shared/.env
+RuntimeDirectory=django-demo
+ExecStart=/var/www/django-demo/shared/venv/bin/gunicorn --workers 2 --bind unix:/run/django-demo/gunicorn.sock demo.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

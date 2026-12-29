@@ -1,0 +1,18 @@
+# Дві цільові машини для Capistrano: production і staging
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  { "production" => ["192.168.56.21", 8091],
+    "staging"    => ["192.168.56.22", 8092] }.each do |name, (ip, port)|
+    config.vm.define name do |node|
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: ip
+      node.vm.network "forwarded_port", guest: 80, host: port
+      node.vm.provider "virtualbox" do |vb|
+        vb.name = "lab6-#{name}"
+        vb.memory = 1024
+      end
+    end
+  end
+end
