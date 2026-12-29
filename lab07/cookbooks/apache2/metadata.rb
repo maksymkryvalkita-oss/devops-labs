@@ -1,0 +1,5 @@
+name "apache2"
+maintainer "Maksym"
+description "Installs and configures apache2 (ЛР7)"
+version "1.0.0"
+supports "debian"

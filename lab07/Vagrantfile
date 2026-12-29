@@ -1,0 +1,97 @@
+# ЛР7: Chef (Cinc — безкоштовна збірка Chef Infra Client)
+# lamp       — проєкт із розділу 2.2 (Apache2, Nginx, MySQL/MariaDB, PHP), chef_zero
+# django     — Django-застосунок, chef_zero
+# chefserver — сервер Chef API (chef-zero через knife serve) для завдання 4
+# django2, lamp2 — ті самі cookbooks, але через chef_client і сервер
+CINC_INSTALL = "command -v cinc-client >/dev/null || " \
+               "(apt-get update -qq && apt-get install -y -qq curl && " \
+               "curl -sL https://omnitruck.cinc.sh/install.sh | bash -s -- -v 18)"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  # Спільне для chef_zero: Cinc уже встановлено shell-провіжинером, cookbooks копіюються через rsync
+  chef_zero_defaults = lambda do |chef|
+    chef.install = false
+    chef.binary_path = "/opt/cinc/bin"
+    chef.cookbooks_path = "cookbooks"
+    chef.nodes_path = "nodes"
+    chef.synced_folder_type = "rsync"
+  end
+
+  config.vm.define "lamp" do |node|
+    node.vm.hostname = "lamp"
+    node.vm.network "private_network", ip: "192.168.56.31"
+    node.vm.network "forwarded_port", guest: 80, host: 8088
+    node.vm.network "forwarded_port", guest: 9080, host: 8089
+    node.vm.provider("virtualbox") { |vb| vb.name = "lab7-lamp"; vb.memory = 1536 }
+    node.vm.provision "shell", path: "cinc-install.sh"
+    node.vm.provision "chef_zero" do |chef|
+      chef_zero_defaults.call(chef)
+      chef.add_recipe "apache2"
+      chef.add_recipe "nginx"
+      chef.add_recipe "mysql"
+      chef.add_recipe "php"
+    end
+  end
+
+  config.vm.define "django", autostart: false do |node|
+    node.vm.hostname = "django"
+    node.vm.network "private_network", ip: "192.168.56.32"
+    node.vm.network "forwarded_port", guest: 80, host: 8090
+    node.vm.provider("virtualbox") { |vb| vb.name = "lab7-django"; vb.memory = 1024 }
+    node.vm.provision "shell", path: "cinc-install.sh"
+    node.vm.provision "chef_zero" do |chef|
+      chef_zero_defaults.call(chef)
+      chef.add_recipe "django"
+    end
+  end
+
+  config.vm.define "chefserver", autostart: false do |node|
+    node.vm.box = "bento/ubuntu-22.04"
+    node.vm.hostname = "chefserver"
+    node.vm.network "private_network", ip: "192.168.56.30"
+    node.vm.provider("virtualbox") { |vb| vb.name = "lab7-chefserver"; vb.memory = 1536 }
+    node.vm.provision "file", source: "cookbooks", destination: "/tmp/cookbooks"
+    node.vm.provision "shell", path: "cinc-install.sh", args: ["cinc-workstation"]
+    node.vm.provision "shell", path: "chefserver.sh"
+  end
+
+  config.vm.define "django2", autostart: false do |node|
+    node.vm.hostname = "django2"
+    node.vm.network "private_network", ip: "192.168.56.33"
+    node.vm.network "forwarded_port", guest: 80, host: 8099
+    node.vm.provider("virtualbox") { |vb| vb.name = "lab7-django2"; vb.memory = 1024 }
+    node.vm.provision "shell", path: "cinc-install.sh"
+    node.vm.provision "chef_client" do |chef|
+      chef.install = false
+      chef.binary_path = "/opt/cinc/bin"
+      chef.chef_server_url = "http://192.168.56.30:8889"
+      chef.validation_key_path = "keys/validation.pem"
+      chef.validation_client_name = "chef-validator"
+      chef.node_name = "django2"
+      chef.add_recipe "django"
+    end
+  end
+
+  config.vm.define "lamp2", autostart: false do |node|
+    node.vm.hostname = "lamp2"
+    node.vm.network "private_network", ip: "192.168.56.34"
+    node.vm.network "forwarded_port", guest: 80, host: 8100
+    node.vm.provider("virtualbox") { |vb| vb.name = "lab7-lamp2"; vb.memory = 1536 }
+    node.vm.provision "shell", path: "cinc-install.sh"
+    node.vm.provision "chef_client" do |chef|
+      chef.install = false
+      chef.binary_path = "/opt/cinc/bin"
+      chef.chef_server_url = "http://192.168.56.30:8889"
+      chef.validation_key_path = "keys/validation.pem"
+      chef.validation_client_name = "chef-validator"
+      chef.node_name = "lamp2"
+      chef.add_recipe "apache2"
+      chef.add_recipe "nginx"
+      chef.add_recipe "mysql"
+      chef.add_recipe "php"
+    end
+  end
+end

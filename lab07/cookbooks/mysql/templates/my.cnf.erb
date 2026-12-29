@@ -1,0 +1,10 @@
+[mysqld]
+# Налаштування сервера
+port = 3306
+bind-address = 0.0.0.0
+# Налаштування пам'яті
+max_connections = 200
+innodb_buffer_pool_size = 128M
+# Налаштування журналювання
+log_bin = /var/log/mysql/mysql-bin.log
+server_id = 1

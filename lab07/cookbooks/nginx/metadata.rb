@@ -1,0 +1,5 @@
+name "nginx"
+maintainer "Maksym"
+description "Installs and configures nginx (ЛР7)"
+version "1.0.0"
+supports "debian"

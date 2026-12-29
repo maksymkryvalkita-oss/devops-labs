@@ -1,0 +1,5 @@
+name "php"
+maintainer "Maksym"
+description "Installs and configures php (ЛР7)"
+version "1.0.0"
+supports "debian"

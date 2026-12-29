@@ -1,0 +1,15 @@
+[Unit]
+Description=Django Demo (gunicorn, Chef)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=<%= @root %>/app
+EnvironmentFile=<%= @root %>/django-demo.env
+RuntimeDirectory=django-demo
+ExecStart=<%= @root %>/venv/bin/gunicorn --workers 2 --bind unix:/run/django-demo/gunicorn.sock demo.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

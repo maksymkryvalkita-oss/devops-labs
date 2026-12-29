@@ -1,0 +1,15 @@
+<VirtualHost *:80>
+    ServerName localhost
+    DocumentRoot /var/www/html
+
+    # Static content
+    <Location /static>
+        Require all granted
+    </Location>
+
+    # Dynamic content: проксі до nginx на порту 9080
+    <Location /dynamic>
+        ProxyPass http://127.0.0.1:9080/
+        ProxyPassReverse http://127.0.0.1:9080/
+    </Location>
+</VirtualHost>

@@ -1,0 +1,5 @@
+name "mysql"
+maintainer "Maksym"
+description "Installs and configures mysql (ЛР7)"
+version "1.0.0"
+supports "debian"

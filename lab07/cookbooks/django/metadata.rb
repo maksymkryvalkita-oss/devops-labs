@@ -1,0 +1,5 @@
+name "django"
+maintainer "Maksym"
+description "Installs and configures django (ЛР7)"
+version "1.0.0"
+supports "debian"
