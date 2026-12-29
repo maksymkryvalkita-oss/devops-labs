@@ -1,0 +1,29 @@
+# ЛР8: мультимашинна конфігурація, налаштування через Puppet (OpenVox)
+# certname — імʼя вузла для Puppet: від нього залежить, яка роль застосовується (manifests/site.pp)
+NODES = {
+  "web"       => { ip: "192.168.56.41", certname: "srv-web",       ports: { 8081 => 8085 } },
+  "mysql"     => { ip: "192.168.56.42", certname: "srv-mysql",     ports: { 80 => 8086 } },
+  "memcached" => { ip: "192.168.56.43", certname: "srv-memcached", ports: {} },
+  "django"    => { ip: "192.168.56.44", certname: "srv-django",    ports: { 80 => 8087 } },
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "debian/bookworm64"
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  NODES.each do |name, opts|
+    config.vm.define name do |node|
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: opts[:ip]
+      opts[:ports].each { |guest, host| node.vm.network "forwarded_port", guest: guest, host: host }
+      node.vm.provider "virtualbox" do |vb|
+        vb.name = "lab8-#{name}"
+        vb.memory = 1024
+      end
+      # Копіюємо маніфести й модулі у машину і запускаємо puppet apply
+      node.vm.provision "shell", inline: "rm -rf /tmp/puppet"
+      node.vm.provision "file", source: "puppet", destination: "/tmp/puppet"
+      node.vm.provision "shell", path: "provisioning.sh", args: [opts[:certname]]
+    end
+  end
+end
