@@ -1,0 +1,14 @@
+{
+  "dev": {
+    "debug": "1",
+    "allowed_hosts": "*",
+    "port": 8000,
+    "workers": 1
+  },
+  "prod": {
+    "debug": "0",
+    "allowed_hosts": "*",
+    "port": 8080,
+    "workers": 3
+  }
+}
